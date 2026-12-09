@@ -6,7 +6,7 @@
  */
 const CACHE   = 'lyrics-trainer-v1';
 const ASSETS  = [
-    './', './index.html', './style.css', './script.js',
+    './', './index.html', './style.css', './script.js', './parse.js',
     './lyrics.json', './manifest.json'
 ];
 
