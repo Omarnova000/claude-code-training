@@ -20,3 +20,5 @@ button {
   cursor: pointer;
 }
 button:hover { background: #ff5d78; }
+#num { margin: 0; color: #e43f5a; font-size: 1.1rem; letter-spacing: 0.1em; }
+#progress { margin-top: 1.5rem; color: #9a9ab0; font-size: 0.95rem; }

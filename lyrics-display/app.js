@@ -1,5 +1,7 @@
 const DELAY_MS = 2000;
 const lineEl = document.getElementById('line');
+const numEl = document.getElementById('num');
+const progressEl = document.getElementById('progress');
 const playBtn = document.getElementById('play');
 let lines = [];
 let index = 0;
@@ -7,6 +9,9 @@ let timer = null;
 
 function render() {
   lineEl.textContent = lines[index] ?? '';
+  if (lines.length === 0) { numEl.textContent = ''; progressEl.textContent = ''; return; }
+  numEl.textContent = `#${index + 1}`;
+  progressEl.textContent = `Line ${index + 1} of ${lines.length}`;
 }
 
 function next() {
