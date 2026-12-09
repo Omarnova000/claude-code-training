@@ -9,3 +9,11 @@ export function processLyricsText(text: string): string[] {
         .map(line => line.trim())
         .filter(line => line.length > 0);
 }
+
+/**
+ * Read an uploaded lyrics file and parse it with processLyricsText, so
+ * uploaded files and fetched text always produce the same lines.
+ */
+export async function processLyricsFile(file: File): Promise<string[]> {
+    return processLyricsText(await file.text());
+}

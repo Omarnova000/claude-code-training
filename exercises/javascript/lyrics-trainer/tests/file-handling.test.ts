@@ -1,12 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-// Mock file handling functionality based on the actual implementation
-function processLyricsText(text: string): string[] {
-  return text
-    .split('\n')
-    .map(line => line.trim())
-    .filter(line => line.length > 0);
-}
+// Use the real parser from src/ instead of a private copy of it
+import { processLyricsText } from '../src/parser'
 
 // Mock file loading function
 async function mockLoadDefaultLyrics(filePath: string, mockResponse: any = null): Promise<string[]> {
