@@ -42,7 +42,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-package-lock.sh\""
+            "if": "Edit(**/package-lock.json)",
+            "command": "echo 'package-lock.json is generated. Change package.json and run npm install instead.' >&2; exit 2"
+          },
+          {
+            "type": "command",
+            "if": "Write(**/package-lock.json)",
+            "command": "echo 'package-lock.json is generated. Change package.json and run npm install instead.' >&2; exit 2"
           }
         ]
       }
