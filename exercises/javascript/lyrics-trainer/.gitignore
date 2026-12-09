@@ -15,3 +15,4 @@ yarn-error.log*
 
 # Generated files
 public/script.js
+public/parser.js
