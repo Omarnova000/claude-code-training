@@ -128,11 +128,7 @@ function processLyricsText(text: string): string[] {
 }
 
 async function processLyricsFile(file: File): Promise<string[]> {
-    const text = await file.text();
-    return text
-        .split('\n')
-        .map(line => line.trim())
-        .filter(line => line.length > 0);
+    return processLyricsText(await file.text());
 }
 
 function handleFileUpload(event: Event) {
