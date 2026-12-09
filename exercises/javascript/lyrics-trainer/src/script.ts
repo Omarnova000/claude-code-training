@@ -1,4 +1,4 @@
-import { processLyricsText } from './parse.js';
+import { processLyricsFile, processLyricsText } from './parse.js';
 
 interface TrainerState {
     idx:   number;
@@ -120,10 +120,6 @@ async function loadDefaultLyrics() {
         console.error('Error loading lyrics:', error);
         throw error;
     }
-}
-
-async function processLyricsFile(file: File): Promise<string[]> {
-    return processLyricsText(await file.text());
 }
 
 function handleFileUpload(event: Event) {
