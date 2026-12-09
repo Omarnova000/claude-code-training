@@ -36,6 +36,15 @@
             "command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/index.ts\" PreToolUse"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-package-lock.sh\""
+          }
+        ]
       }
     ],
     "PostToolUse": [
