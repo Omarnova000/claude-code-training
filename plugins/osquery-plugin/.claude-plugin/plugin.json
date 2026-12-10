@@ -1,0 +1,8 @@
+{
+  "name": "osquery-tools",
+  "description": "Diagnose machine performance (CPU, memory, processes, network) with osquery and get plain-English explanations.",
+  "version": "0.1.0",
+  "author": {
+    "name": "ON"
+  }
+}
