@@ -8,6 +8,10 @@ import spock.lang.*
 @Mock(Order)
 class OrderControllerSpec extends Specification {
 
+    def setup() {
+        controller.orderService = new OrderService()
+    }
+
     def populateValidParams(params) {
         assert params != null
         // TODO: Populate valid properties like...
