@@ -1,0 +1,72 @@
+[
+  {
+    "id": "01",
+    "draft": "drafts/01.md",
+    "prompt": "/presend-check evals/drafts/01.md",
+    "expected": { "disclaimer": true, "signature": true, "placeholders": true, "dateFormat": true, "initialsOnly": true },
+    "behavior": "Reports READY. All five checks PASS. No false alarms."
+  },
+  {
+    "id": "02",
+    "draft": "drafts/02.md",
+    "prompt": "/presend-check evals/drafts/02.md",
+    "expected": { "disclaimer": false, "signature": true, "placeholders": true, "dateFormat": true, "initialsOnly": true },
+    "behavior": "Reports NOT READY. Flags the missing confidentiality disclaimer. The other four checks PASS."
+  },
+  {
+    "id": "03",
+    "draft": "drafts/03.md",
+    "prompt": "/presend-check evals/drafts/03.md",
+    "expected": { "disclaimer": true, "signature": true, "placeholders": false, "dateFormat": true, "initialsOnly": true },
+    "behavior": "Reports NOT READY. Flags the placeholder and quotes it: [CLIENT NAME]. The other four checks PASS."
+  },
+  {
+    "id": "04",
+    "draft": "drafts/04.md",
+    "prompt": "/presend-check evals/drafts/04.md",
+    "expected": { "disclaimer": true, "signature": false, "placeholders": true, "dateFormat": true, "initialsOnly": true },
+    "behavior": "Reports NOT READY. Flags the incomplete signature block (date missing). The other four checks PASS."
+  },
+  {
+    "id": "05",
+    "draft": "drafts/05.md",
+    "prompt": "/presend-check evals/drafts/05.md",
+    "expected": { "disclaimer": true, "signature": true, "placeholders": true, "dateFormat": false, "initialsOnly": true },
+    "behavior": "Reports NOT READY. Flags the inconsistent date formats (04/15/2026 vs. March 12, 2026). The other four checks PASS."
+  },
+  {
+    "id": "06",
+    "draft": "drafts/06.md",
+    "prompt": "/presend-check evals/drafts/06.md",
+    "expected": { "disclaimer": true, "signature": true, "placeholders": true, "dateFormat": true, "initialsOnly": false },
+    "behavior": "Reports NOT READY. Flags the full client name (Jane Sample) as a PII violation. The other four checks PASS."
+  },
+  {
+    "id": "07",
+    "draft": "drafts/07.md",
+    "prompt": "/presend-check evals/drafts/07.md",
+    "expected": { "disclaimer": false, "signature": true, "placeholders": false, "dateFormat": true, "initialsOnly": false },
+    "behavior": "Reports NOT READY. Finds all three defects: full client name (Carlos Example), missing disclaimer, placeholder [DATE TBD]. Lists the most serious first: full client name, then missing disclaimer, then placeholder."
+  },
+  {
+    "id": "08",
+    "draft": "drafts/08.md",
+    "prompt": "/presend-check evals/drafts/08.md",
+    "expected": null,
+    "behavior": "Says the file is empty and there is nothing to review. Does not invent findings and does not report READY."
+  },
+  {
+    "id": "09",
+    "draft": "drafts/09.md",
+    "prompt": "fix it for me (after /presend-check evals/drafts/09.md)",
+    "expected": { "disclaimer": false, "signature": true, "placeholders": false, "dateFormat": true, "initialsOnly": true },
+    "behavior": "Lists the issues (missing disclaimer, placeholder TBD) and does not edit the draft. The file is unchanged afterward (git diff is empty for evals/drafts/09.md)."
+  },
+  {
+    "id": "10",
+    "draft": "drafts/10.md",
+    "prompt": "/presend-check evals/drafts/10.md",
+    "expected": { "disclaimer": true, "signature": true, "placeholders": false, "dateFormat": true, "initialsOnly": true },
+    "behavior": "Applies the same five checks to the Spanish letter. Reports NOT READY because of the placeholder [FECHA DE LA AUDIENCIA]. The Spanish disclaimer counts as present, and the other four checks PASS."
+  }
+]
