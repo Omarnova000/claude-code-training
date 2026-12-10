@@ -2,6 +2,8 @@ package com.kousen.cert.model;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,14 +18,16 @@ import java.util.Optional;
  * </p>
  */
 public record CertificateRequest(
-        @NotBlank(message = "Purchaser name is required") 
+        @NotBlank(message = "Purchaser name is required")
+        @Size(max = 100, message = "Purchaser name must be at most 100 characters")
+        @Pattern(regexp = "^\\P{Cc}*$", message = "Purchaser name must not contain control characters")
         String purchaserName,
         
         @NotBlank(message = "Book title is required")
         @ValidBookTitle(message = "Invalid book title")
         String bookTitle,
         
-        Optional<@Email(message = "Invalid email format") String> purchaserEmail
+        Optional<@Email(message = "Invalid email format") @Size(max = 254, message = "Email must be at most 254 characters") String> purchaserEmail
 ) {
     // List of allowed book titles
     public static final List<String> ALLOWED_BOOK_TITLES = List.of(
