@@ -21,7 +21,7 @@ This service generates professionally designed certificates of ownership for boo
 
 ## Features
 
-- **PDF Generation**: Creates beautiful certificates using HTML templates rendered to PDF
+- **PDF Generation**: Creates certificates with PDFBox (background image, custom fonts, QR code)
 - **Digital Signatures**: Each PDF is cryptographically signed for authenticity
 - **Certificate Verification**: QR codes link to a verification page with signature details
 - **Certificate Storage**: Maintains copies of all generated certificates
@@ -31,13 +31,15 @@ This service generates professionally designed certificates of ownership for boo
 ## Technologies
 
 - Java 21 (with virtual threads)
-- Spring Boot 3.4
+- Spring Boot 3.4.4
 - Spring Data JPA with Hibernate
 - H2 Database (development) / PostgreSQL (production)
 - PDFBox 3.0 for PDF manipulation and signing
 - BouncyCastle for cryptography
 - ZXing for QR code generation
-- Thymeleaf templating for web UI
+- Thymeleaf templating for the verification page and analytics dashboard
+- Bean Validation (`spring-boot-starter-validation`) for request validation
+- Testcontainers (PostgreSQL) for the analytics integration test
 - Chart.js for analytics visualizations
 - jqwik for property-based testing
 
@@ -122,7 +124,7 @@ sequenceDiagram
     participant DB as Database
 
     C->>CC: POST /api/certificates
-    Note over CC: Validate CertificateRequest
+    Note over CC: @Valid CertificateRequest<br/>(400 problem+json on failure)
 
     CC->>PS: createPdf(request)
     PS->>QRG: generateQrCodeData(name, book, date)
@@ -312,9 +314,9 @@ flowchart LR
     end
 
     subgraph Validation
-        V1["@NotBlank purchaserName"]
-        V2["@ValidBookTitle bookTitle"]
-        V3["@Email purchaserEmail (optional)"]
+        V1["purchaserName: required, max 100, no control chars"]
+        V2["bookTitle: required, must be an allowed title"]
+        V3["purchaserEmail (optional): valid email, max 254"]
     end
 
     subgraph Processing
@@ -326,7 +328,7 @@ flowchart LR
 
     subgraph Response
         RES["200 OK"]
-        HEADERS["Content-Type: application/pdf\nContent-Disposition: attachment"]
+        HEADERS["Content-Type: application/pdf\nContent-Disposition: inline; filename=certificate.pdf\nX-Certificate-Id, X-Certificate-Status"]
         BINARY["PDF Binary"]
     end
 
@@ -354,7 +356,34 @@ Request body:
 }
 ```
 
-Response: PDF certificate file
+Fields:
+
+| Field | Required | Rules |
+|-------|----------|-------|
+| `purchaserName` | yes | not blank, at most 100 characters, no control characters |
+| `bookTitle` | yes | not blank, must be one of the titles returned by `GET /api/certificates/books` |
+| `purchaserEmail` | no | valid email format, at most 254 characters |
+
+Allowed book titles (`BookTitleValidator`): Gradle Recipes for Android, Help Your Boss Help You, Kotlin Cookbook, Making Java Groovy, Mockito Made Clear, Modern Java Recipes.
+
+Response (200): the signed PDF (`application/pdf`, `Content-Disposition: inline; filename="certificate.pdf"`) with `X-Certificate-Id` and `X-Certificate-Status` headers.
+
+Invalid input returns `400` with `Content-Type: application/problem+json`, a `title` of "Validation Error", and an `errors` map of field name to message:
+
+```json
+{
+  "type": "https://api.certificate-service.com/errors/validation",
+  "title": "Validation Error",
+  "status": 400,
+  "detail": "Validation failed",
+  "errors": {
+    "bookTitle": "Invalid book title",
+    "purchaserName": "Purchaser name is required"
+  }
+}
+```
+
+See `requests.http` for example invalid requests.
 
 ### Available Book Titles
 
@@ -362,7 +391,7 @@ Response: PDF certificate file
 GET /api/certificates/books
 ```
 
-Returns the list of available book titles that can be used in certificate generation.
+Returns `{"availableBooks": [...]}` with the book titles accepted by certificate generation.
 
 ### List Stored Certificates
 
@@ -370,7 +399,7 @@ Returns the list of available book titles that can be used in certificate genera
 GET /api/certificates/stored
 ```
 
-Returns a list of all stored certificates.
+Returns the storage path, a count, and each stored certificate's filename, size and last-modified time.
 
 ### Retrieve a Stored Certificate
 
@@ -378,15 +407,23 @@ Returns a list of all stored certificates.
 GET /api/certificates/stored/{filename}
 ```
 
-Returns a specific stored certificate by filename.
+Returns a specific stored certificate by filename (404 if not found).
+
+### Signature Information
+
+```
+GET /api/certificates/signature-info
+```
+
+Returns a JSON description of the signing certificate (self-signed X.509, SHA512withRSA, 4096 bits).
 
 ### Certificate Verification
 
 ```
-GET /verify-certificate
+GET /verify-certificate?name=...&book=...&date=...&id=...
 ```
 
-Displays certificate verification information and instructions for validating the digital signature.
+Displays certificate verification information and instructions for validating the digital signature. All query parameters are optional; the QR code links here. If `id` is supplied, a verification event is recorded.
 
 ### Analytics Dashboard
 
@@ -417,14 +454,14 @@ Returns JSON data for programmatic access to analytics.
 ### Prerequisites
 
 - Java 21 or higher
-- Gradle 8.5 or higher
+- Gradle is provided by the included wrapper (`./gradlew`, currently Gradle 9.2.0)
 
 ### Database Configuration
 
 The application uses H2 in-memory database for local development and PostgreSQL for production:
 
-- **Development**: Automatic H2 setup with console at `/h2-console`
-- **Production**: Configure `DATABASE_URL` environment variable for PostgreSQL
+- **Development**: Automatic H2 in-memory setup with console at `/h2-console` (enabled in `application.yaml`, disabled in the `production` profile)
+- **Production**: Set `DATABASE_URL` (a JDBC URL), `DATABASE_USERNAME` and `DATABASE_PASSWORD` for PostgreSQL; `HIBERNATE_DDL_AUTO` controls the Hibernate DDL mode (default `update`)
 
 ### Steps
 
@@ -445,6 +482,17 @@ The application uses H2 in-memory database for local development and PostgreSQL 
    ```
 
 ### Configuration
+
+Environment variables read by `application.yaml`:
+
+| Variable | Purpose | Default |
+|----------|---------|---------|
+| `SERVER_URL` | `server.url`, base for verification links | a Heroku URL |
+| `CERTIFICATE_VERIFICATION_BASE_URL` | QR code link base | `${server.url}` |
+| `CERTIFICATE_KEYSTORE` | PKCS#12 signing keystore path | `~/.cert_keystore.p12` |
+| `CERTIFICATE_STORAGE_PATH` | where certificates are stored | `~/certificate-service/certificates` |
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | datasource | in-memory H2, `sa`, empty |
+| `HIBERNATE_DDL_AUTO` | Hibernate DDL mode | `update` |
 
 The service relies on the `certificate.verification.base-url` property to generate absolute QR code links. By default it inherits the `server.url` setting, but you can override it in one of two ways:
 1. Set the environment variable (dots become underscores):
@@ -476,7 +524,11 @@ This project uses both traditional unit tests and property-based testing:
    ./gradlew test --tests "*IntegrationTest"
    ```
 
+**Note:** `AnalyticsIntegrationTest` uses Testcontainers (a `postgres:15-alpine` container), so Docker must be running to execute it. The `*IntegrationTest` filter above includes it.
+
 Property-based testing systematically tests properties of the application with many random inputs, helping to discover edge cases that traditional unit tests might miss.
+
+### Trying it out
 
 4. Generate a certificate (example using curl)
    ```bash
@@ -510,7 +562,7 @@ The application is configured for easy Heroku deployment with PostgreSQL:
    ```
 3. **Deploy**: Standard git push to Heroku
 
-The application automatically detects the Heroku PostgreSQL `DATABASE_URL` and switches from H2 to persistent storage.
+Heroku supplies `DATABASE_URL` as a `postgres://` URL, but the application expects a JDBC URL (`jdbc:postgresql://...`). Set `DATABASE_URL`, `DATABASE_USERNAME` and `DATABASE_PASSWORD` explicitly (for example with `heroku config:set`) to switch from H2 to persistent storage.
 
 ## Notes on Digital Signatures
 
