@@ -1,0 +1,15 @@
+# Secrets and local config
+.env
+.env.*
+.claude/settings.local.json
+
+# OS and editor
+.DS_Store
+Thumbs.db
+~$*
+.~lock.*
+
+# Drafts, exports and anything with real client data
+drafts-private/
+exports/
+*.log
