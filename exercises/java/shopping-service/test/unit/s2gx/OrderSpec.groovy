@@ -22,4 +22,15 @@ class OrderSpec extends Specification {
         expect:
         order.price == order.orderLines*.price.sum()
     }
+
+    void "order price is exact BigDecimal sum"() {
+        expect:
+        order.price instanceof BigDecimal
+        order.price == 8.0
+    }
+
+    void "empty order has zero price"() {
+        expect:
+        new Order(number: 2).price == 0
+    }
 }
