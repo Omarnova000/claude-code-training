@@ -104,4 +104,28 @@ class CertificateStorageServiceTest {
         assertThat(filename).contains("janesmith");
         assertThat(filename).contains("mockitomadeclear");
     }
+
+    @Test
+    void shouldRejectPathTraversalWhenRetrievingCertificate() throws IOException {
+        Path outside = Files.writeString(tempDir.getParent().resolve("secret-outside.pdf"), "secret");
+        Path storage = Files.createDirectory(tempDir.resolve("store"));
+        CertificateStorageService service = new CertificateStorageService(storage.toString());
+
+        for (String name : new String[]{"../secret-outside.pdf", "..\\secret-outside.pdf",
+                outside.toAbsolutePath().toString(), "sub/../../secret-outside.pdf",
+                "%2e%2e/secret-outside.pdf", "notes.txt", ""}) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.getCertificate(name))
+                    .as("filename %s", name)
+                    .isInstanceOf(IOException.class);
+        }
+    }
+
+    @Test
+    void shouldStillRetrieveStoredCertificateByGeneratedName() throws IOException {
+        Path tempPdf = Files.writeString(Files.createTempFile(tempDir, "temp-cert-", ".pdf"), "pdf");
+        Path stored = storageService.storeCertificate(tempPdf,
+                new CertificateRequest("Jane Smith", "Mockito Made Clear", Optional.empty()));
+
+        assertThat(storageService.getCertificate(stored.getFileName().toString())).isEqualTo(stored.toAbsolutePath().normalize());
+    }
 }

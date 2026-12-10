@@ -9,13 +9,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Run single test: `./gradlew test --tests "com.kousen.cert.service.KeyStoreProviderTest"`
 - Run property tests: `./gradlew test --tests "com.kousen.cert.service.QrCodeGeneratorPropertyTest"`
 - Clean build: `./gradlew clean build`
+- `AnalyticsIntegrationTest` uses Testcontainers (PostgreSQL) and requires Docker to be running
 
 ## Test Resources
 - When creating tests, ensure that necessary resources (fonts, images, etc.) are also available in src/test/resources
 - Property-based tests should use controlled parameter generation for cryptographic tests to avoid ASN.1 parsing issues
 
 ## Code Style Guidelines
-- Java 21 with Spring Boot 3.4.4
+- Java 21 with Spring Boot 3.4.4 (Gradle wrapper 9.2.0)
 - Organize imports: java.*, javax.*, org.*, com.* (alphabetical within groups)
 - Prefer Optional<T> over null for optional values
 - Use explicit constructor injection for Spring dependencies
@@ -31,7 +32,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Analytics Package**: Comprehensive tracking and dashboard system under `com.kousen.cert.analytics`
 - **Database**: H2 for development, PostgreSQL for production via environment variables
 - **Async Processing**: Event tracking uses @Async for performance
-- **Web UI**: Thymeleaf templates with Bootstrap and Chart.js for analytics dashboard
+- **Web UI**: static `index.html` form; Thymeleaf templates for the verification page and the analytics dashboard (Bootstrap and Chart.js)
+- **Request validation**: `CertificateRequest` uses Bean Validation (`@Valid` in `CertificateController`): `purchaserName` required, max 100 chars, no control characters; `bookTitle` required and in `CertificateRequest.ALLOWED_BOOK_TITLES` (checked by `BookTitleValidator`); optional `purchaserEmail` valid, max 254 chars. Failures return 400 `application/problem+json` with an `errors` map (field -> message) from `GlobalExceptionHandler`.
 
 ## Database Configuration
 - Uses environment variable overrides: DATABASE_URL, DATABASE_USERNAME, DATABASE_PASSWORD (driver and dialect are auto-detected from the URL)
@@ -44,7 +46,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Dashboard at /admin/dashboard with charts and metrics
 - REST API endpoints under /api/analytics/ for programmatic access
 - Async event processing to avoid blocking main application flow
-- Metrics aggregation service for performance optimization
+- Metrics aggregation service (scheduled: daily 1 AM, weekly Mon 2 AM, monthly 1st 3 AM)
 
 ## Database Compatibility Notes
 - SQL queries must work with both H2 and PostgreSQL
