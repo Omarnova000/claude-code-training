@@ -41,4 +41,21 @@ class GlobalExceptionHandlerTest {
         assertThat(problem.getDetail()).isEqualTo("bad input");
         assertThat(problem.getType().toString()).endsWith("/errors/bad-request");
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldHandleClassLevelBindingErrorsWithoutClassCastException() throws Exception {
+        var binding = new org.springframework.validation.BeanPropertyBindingResult(new Object(), "certificateRequest");
+        binding.addError(new org.springframework.validation.ObjectError("certificateRequest", "Request is inconsistent"));
+        binding.addError(new org.springframework.validation.FieldError("certificateRequest", "bookTitle", "Invalid book title"));
+        var ex = new org.springframework.web.bind.MethodArgumentNotValidException(
+                new org.springframework.core.MethodParameter(Object.class.getMethod("toString"), -1), binding);
+
+        ProblemDetail problem = handler.handleValidationExceptions(ex);
+
+        Map<String, String> errors = (Map<String, String>) problem.getProperties().get("errors");
+        assertThat(problem.getStatus()).isEqualTo(400);
+        assertThat(errors).containsEntry("bookTitle", "Invalid book title")
+                .containsEntry("certificateRequest", "Request is inconsistent");
+    }
 }

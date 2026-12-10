@@ -137,7 +137,8 @@ class CertificateRequestValidationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Grace\nHopper", "Grace\tHopper", "Grace\u0000Hopper"})
+    @ValueSource(strings = {"Grace\nHopper", "Grace\tHopper", "Grace\u0000Hopper",
+            "Grace\u202EHopper", "Grace\u200BHopper"})
     void shouldRejectPurchaserNameWithControlCharacters(String name) throws Exception {
         expectValidationError(postFields(name, VALID_BOOK, null),
                 "purchaserName", "Purchaser name must not contain control characters");

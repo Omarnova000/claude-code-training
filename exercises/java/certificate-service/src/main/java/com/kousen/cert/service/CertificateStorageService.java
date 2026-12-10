@@ -123,6 +123,9 @@ public class CertificateStorageService {
         }
     }
     
+    private static final java.util.regex.Pattern SAFE_FILENAME =
+            java.util.regex.Pattern.compile("^[A-Za-z0-9_\\-]+\\.pdf$");
+
     /**
      * Gets a stored certificate by filename.
      * 
@@ -131,9 +134,14 @@ public class CertificateStorageService {
      * @throws IOException if the file can't be found
      */
     public Path getCertificate(String filename) throws IOException {
-        Path certificatePath = storagePath.resolve(filename);
-        if (!Files.exists(certificatePath)) {
-            throw new IOException("Certificate not found: " + filename);
+        if (filename == null || !SAFE_FILENAME.matcher(filename).matches()) {
+            throw new IOException("Certificate not found");
+        }
+        Path root = storagePath.toAbsolutePath().normalize();
+        Path certificatePath = root.resolve(filename).normalize();
+        if (!certificatePath.startsWith(root) || !Files.isRegularFile(certificatePath)
+                || Files.isSymbolicLink(certificatePath)) {
+            throw new IOException("Certificate not found");
         }
         return certificatePath;
     }

@@ -72,7 +72,7 @@ public class CertificateController {
                 analyticsService.trackCertificateGenerated(
                     certificateId,
                     req.purchaserName(),
-                    req.purchaserEmail().orElse(null),
+                    (req.purchaserEmail() == null ? null : req.purchaserEmail().orElse(null)),
                     req.bookTitle(),
                     duration,
                     request
@@ -175,12 +175,12 @@ public class CertificateController {
             
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_PDF)
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, org.springframework.http.ContentDisposition.inline().filename(certificatePath.getFileName().toString()).build().toString())
                     .header("X-Certificate-Status",
                             "Self-signed - May show warnings in PDF readers")
                     .body(resource);
         } catch (IOException e) {
-            logger.error("Certificate not found: {}", filename, e);
+            logger.warn("Stored certificate not found or rejected");
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Certificate not found", e);
         }
     }

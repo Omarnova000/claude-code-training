@@ -20,7 +20,7 @@ import java.util.Optional;
 public record CertificateRequest(
         @NotBlank(message = "Purchaser name is required")
         @Size(max = 100, message = "Purchaser name must be at most 100 characters")
-        @Pattern(regexp = "^\\P{Cc}*$", message = "Purchaser name must not contain control characters")
+        @Pattern(regexp = "^[^\\p{Cc}\\p{Cf}\\p{Cn}\\p{Co}]*$", message = "Purchaser name must not contain control characters")
         String purchaserName,
         
         @NotBlank(message = "Book title is required")
