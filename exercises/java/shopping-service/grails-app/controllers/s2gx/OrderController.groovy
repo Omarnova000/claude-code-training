@@ -9,9 +9,11 @@ class OrderController {
 
     static allowedMethods = [save: "POST", update: "PUT", delete: "DELETE"]
 
+    OrderService orderService
+
     def index(Integer max) {
         params.max = Math.min(max ?: 10, 100)
-        respond Order.list(params), model: [orderInstanceCount: Order.count()]
+        respond orderService.list(params), model: [orderInstanceCount: orderService.count()]
     }
 
     def show(Order orderInstance) {
@@ -37,7 +39,7 @@ class OrderController {
             return
         }
 
-        orderInstance.save flush: true
+        orderService.save orderInstance
 
         request.withFormat {
             form multipartForm {
@@ -64,7 +66,7 @@ class OrderController {
             return
         }
 
-        orderInstance.save flush: true
+        orderService.save orderInstance
 
         request.withFormat {
             form multipartForm {
@@ -83,7 +85,7 @@ class OrderController {
             return
         }
 
-        orderInstance.delete flush: true
+        orderService.delete orderInstance
 
         request.withFormat {
             form multipartForm {

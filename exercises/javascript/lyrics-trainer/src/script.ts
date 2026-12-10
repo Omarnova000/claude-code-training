@@ -1,3 +1,5 @@
+import { processLyricsFile, processLyricsText } from './parse.js';
+
 interface TrainerState {
     idx:   number;
     delay: number;   // milliseconds
@@ -120,21 +122,6 @@ async function loadDefaultLyrics() {
     }
 }
 
-function processLyricsText(text: string): string[] {
-    return text
-        .split('\n')
-        .map(line => line.trim())
-        .filter(line => line.length > 0);
-}
-
-async function processLyricsFile(file: File): Promise<string[]> {
-    const text = await file.text();
-    return text
-        .split('\n')
-        .map(line => line.trim())
-        .filter(line => line.length > 0);
-}
-
 function handleFileUpload(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -223,9 +210,12 @@ loadTheme();
 
 // Append a cache‑buster query string to avoid 304/empty-body responses
 // Add properties to Window interface to make TypeScript happy
-interface Window {
-    playlistComponent: any;
-    loadLyricsFromPath: Function;
+// (declare global: this file is an ES module now that it imports ./parse.js)
+declare global {
+    interface Window {
+        playlistComponent: any;
+        loadLyricsFromPath: Function;
+    }
 }
 
 /**

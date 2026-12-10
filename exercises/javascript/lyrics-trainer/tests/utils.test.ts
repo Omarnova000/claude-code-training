@@ -1,11 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// Helper function to mock file processing functionality
+import { File as NodeFile } from 'node:buffer'
+import { processLyricsFile } from '../src/parse'
+
+// jsdom's File has no .text() (browsers do), so use Node's File, which does,
+// and run it through the real processLyricsFile.
 async function mockProcessLyricsFile(content: string): Promise<string[]> {
-  return content
-    .split('\n')
-    .map(line => line.trim())
-    .filter(line => line.length > 0);
+  const file = new NodeFile([content], 'lyrics.txt', { type: 'text/plain' })
+  return processLyricsFile(file as unknown as File)
 }
 
 describe('Lyrics Processing Functions', () => {

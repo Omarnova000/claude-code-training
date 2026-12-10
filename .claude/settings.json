@@ -36,6 +36,21 @@
             "command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/index.ts\" PreToolUse"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(**/package-lock.json)",
+            "command": "echo 'package-lock.json is generated. Change package.json and run npm install instead.' >&2; exit 2"
+          },
+          {
+            "type": "command",
+            "if": "Write(**/package-lock.json)",
+            "command": "echo 'package-lock.json is generated. Change package.json and run npm install instead.' >&2; exit 2"
+          }
+        ]
       }
     ],
     "PostToolUse": [

@@ -14,8 +14,8 @@ class Order {
     static hasMany = [orderLines:OrderLine]
     static belongsTo = [customer:Customer]
 
-    double getPrice() {
-        orderLines*.price.sum()
+    BigDecimal getPrice() {
+        (orderLines ?: [])*.price.sum(BigDecimal.ZERO) as BigDecimal
     }
 
     String toString() {

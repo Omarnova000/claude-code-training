@@ -30,4 +30,9 @@ class OrderLineSpec extends Specification {
         !line.validate()
         'min' == line.errors.quantity
     }
+
+    void "line without a product has zero price"() {
+        expect:
+        new OrderLine(quantity: 3).price == 0
+    }
 }

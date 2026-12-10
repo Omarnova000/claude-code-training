@@ -4,7 +4,7 @@ class OrderLine {
     Product product
     int quantity
 
-    double getPrice() { quantity * product?.price }
+    BigDecimal getPrice() { (product?.price ?: BigDecimal.ZERO) * quantity }
 
     String toString() {
         "$quantity $product @ $product.price = $price"
