@@ -31,7 +31,7 @@ Each of `lyrics-trainer` and `certificate-service` has its own `CLAUDE.md`; read
 ### Project-level Claude config (`.claude/`)
 - `settings.json` wires hooks: most events route through `bun .claude/hooks/index.ts <Event>`; `SessionEnd` runs `session-end-summary.sh` (output goes to gitignored `.claude/session-summaries/`); a `PreToolUse` guard blocks Edit/Write on `package-lock.json`.
 - `.claude/skills/` (live: `modernize-java`, `presend-check`, `review-lyrics-change`, `security-review`) and `.claude/agents/security-reviewer.md` are *active* in this repo. The top-level `skills/` directory holds the copy-ready teaching versions, so keep the two in sync when editing one of the shared skills.
-- `.mcp.json` registers a project-scoped Context7 MCP server.
+- `.mcp.json` registers project-scoped MCP servers: Context7 and Playwright (pinned, `--headless --isolated`; default file-access limits kept). Use them only when the task needs them.
 - `hooks-examples/` is teaching material (shell scripts students copy), not hooks that run here.
 
 ### Gotchas
