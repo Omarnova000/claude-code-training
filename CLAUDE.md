@@ -8,6 +8,10 @@ Claude Code reads `AGENTS.md` only when a project has no `CLAUDE.md`. This repo 
 
 @AGENTS.md
 
+## Tool usage rule
+
+Use only the MCP servers and tools the task actually needs, even if the user doesn't name them. Never call, load, list or probe other connected servers (e.g. Microsoft 365, Meetings, browser) just because they are available. This applies to subagents too. In this repo that normally means `gh` for GitHub and `context7` for library docs.
+
 ## Claude Code–specific notes
 
 ### Commands by sub-project
